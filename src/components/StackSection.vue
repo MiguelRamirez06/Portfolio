@@ -3,11 +3,13 @@ import { computed } from 'vue'
 import {
   BrainCircuit,
   Cloud,
+  Coffee,
   Database,
   KeyRound,
   Layout,
   ScanEye,
   Server,
+  Smartphone,
   Wrench,
   Workflow,
 } from './icons.js'
@@ -15,8 +17,17 @@ import { stackIcons } from '../data/stackIcons.js'
 import { useI18n } from '../i18n/index.js'
 
 const { t } = useI18n()
-const icons = { server: Server, layout: Layout, database: Database, cloud: Cloud, wrench: Wrench }
+const icons = {
+  server: Server,
+  layout: Layout,
+  mobile: Smartphone,
+  database: Database,
+  cloud: Cloud,
+  wrench: Wrench,
+}
 const conceptIcons = {
+  Java: Coffee,
+  'Agile/SCRUM': Workflow,
   Autenticación: KeyRound,
   Authentication: KeyRound,
   pgvector: BrainCircuit,
