@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self'; frame-src https://open.spotify.com; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; form-action 'self'"
+      content="default-src 'self'; script-src 'self' 'sha256-BuJ1y+cUPunNTyPqaFBlOX3NH8stOr6ytqD8RGgRbRE=' https://chatling.ai; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://chatling.ai; connect-src 'self' https://chatling.ai; frame-src https://open.spotify.com https://embed.chatling.ai; base-uri 'self'; frame-ancestors 'none'; object-src 'none'; form-action 'self'"
     />
     <title>Portfolio - %VITE_FULL_NAME%</title>
     <meta
@@ -46,6 +46,8 @@
   </head>
   <body class="bg-base text-ink antialiased">
     <div id="app"></div>
+    <script>window.chtlConfig = { chatbotId: "9897668937" }</script>
+    <script async data-id="9897668937" id="chtl-script" type="text/javascript" src="https://chatling.ai/js/embed.js"></script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
