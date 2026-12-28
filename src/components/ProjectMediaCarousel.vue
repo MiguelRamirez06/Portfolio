@@ -344,7 +344,7 @@ onBeforeUnmount(() => {
         role="dialog"
         aria-modal="true"
         :aria-label="localize(lightboxItem.alt)"
-        class="fixed inset-0 z-[100] flex items-center justify-center bg-base/95 p-4 sm:p-8"
+        class="fixed inset-0 z-[100] flex items-center justify-center bg-base/70 p-4 backdrop-blur-md sm:p-8"
         @click.self="closeLightbox"
       >
         <button
