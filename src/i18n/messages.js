@@ -34,6 +34,11 @@ export const messages = {
       links: 'Enlaces profesionales',
       photoAlt: 'Retrato de {name}',
       photoCaption: 'Retrato',
+      photoFlipLabel: 'Reverso del retrato',
+      backEmail: 'Email',
+      backEmailAria: 'Contactar por correo electrónico',
+      shareSite: 'Compartir',
+      linkCopied: '¡Enlace copiado!',
     },
     projects: {
       label: '01 — Proyectos',
@@ -219,6 +224,11 @@ export const messages = {
       links: 'Professional links',
       photoAlt: 'Portrait of {name}',
       photoCaption: 'Portrait',
+      photoFlipLabel: 'Reverse of the portrait',
+      backEmail: 'Email',
+      backEmailAria: 'Contact by email',
+      shareSite: 'Share',
+      linkCopied: 'Link copied!',
     },
     projects: {
       label: '01 — Projects',

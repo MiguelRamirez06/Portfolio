@@ -1,12 +1,74 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { site } from '../data/site.js'
 import { useI18n } from '../i18n/index.js'
 import BrandIcon from './BrandIcon.vue'
 
 const { t } = useI18n()
 const photoLoaded = ref(false)
+const photoFlipped = ref(false)
+const shareFeedback = ref(false)
+let shareTimer = null
 const mobilePhotoRef = ref(null)
+
+function togglePhotoFlip(e) {
+  if (photoFlipped.value && e?.currentTarget?.contains?.(document.activeElement)) {
+    e.currentTarget.focus()
+  }
+  photoFlipped.value = !photoFlipped.value
+}
+
+function fallbackCopy(text) {
+  const area = document.createElement('textarea')
+  area.value = text
+  area.setAttribute('readonly', '')
+  area.style.position = 'fixed'
+  area.style.opacity = '0'
+  document.body.appendChild(area)
+  area.select()
+  const ok = document.execCommand('copy')
+  document.body.removeChild(area)
+  if (!ok) throw new Error('copy failed')
+}
+
+function showCopiedFeedback() {
+  shareFeedback.value = true
+  clearTimeout(shareTimer)
+  shareTimer = setTimeout(() => {
+    shareFeedback.value = false
+  }, 2200)
+}
+
+async function shareSite() {
+  const url =
+    site.url && !site.url.includes('tu-dominio')
+      ? site.url
+      : typeof window !== 'undefined' && /^https?:/.test(window.location?.protocol || '')
+        ? window.location.origin
+        : site.url
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: site.name, url })
+      return
+    } catch (err) {
+      if (err && err.name === 'AbortError') return
+    }
+  }
+  try {
+    if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url)
+    } else {
+      fallbackCopy(url)
+    }
+    showCopiedFeedback()
+  } catch {
+    fallbackCopy(url)
+    showCopiedFeedback()
+  }
+}
+
+onBeforeUnmount(() => clearTimeout(shareTimer))
+const shareLabel = computed(() => (shareFeedback.value ? t.value.hero.linkCopied : t.value.hero.shareSite))
 const desktopPhotoRef = ref(null)
 
 const loadedLogos = ref({})
@@ -70,25 +132,71 @@ const nameParts = computed(() => {
 
         <figure class="hero-enter order-2 mx-auto mt-2 w-full max-w-[240px] sm:max-w-[300px] lg:hidden">
           <div class="hero-portrait">
-            <div class="relative aspect-[4/5] overflow-hidden bg-base sm:aspect-[3/4]">
-              <img
-                ref="mobilePhotoRef"
-                :src="site.photo"
-                :alt="photoAlt()"
-                width="600"
-                height="800"
-                loading="eager"
-                fetchpriority="high"
-                decoding="async"
-                class="portrait-img block h-full w-full object-cover object-center"
-                :class="{ 'opacity-0': !photoLoaded }"
-                @load="photoLoaded = true"
-                @error="photoLoaded = true"
-              />
-              <div class="portrait-vignette pointer-events-none absolute inset-0" aria-hidden="true"></div>
-              <Transition name="fade">
-                <div v-if="!photoLoaded" class="skeleton absolute inset-0" aria-hidden="true"></div>
-              </Transition>
+            <div
+              role="button"
+              tabindex="0"
+              class="portrait-flip-btn relative block w-full cursor-pointer"
+              :class="{ 'is-flipped': photoFlipped }"
+              :aria-pressed="photoFlipped"
+              :aria-label="t.hero.photoFlipLabel"
+              :title="t.hero.photoFlipLabel"
+              @click="togglePhotoFlip"
+              @keydown.enter.prevent="togglePhotoFlip"
+              @keydown.space.prevent="togglePhotoFlip"
+            >
+              <div class="portrait-flip-inner aspect-[4/5] w-full sm:aspect-[3/4]">
+                <div class="portrait-face" :aria-hidden="photoFlipped">
+                  <img
+                    ref="mobilePhotoRef"
+                    :src="site.photo"
+                    :alt="photoAlt()"
+                    width="600"
+                    height="800"
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                    class="portrait-img block h-full w-full object-cover object-center"
+                    :class="{ 'opacity-0': !photoLoaded }"
+                    @load="photoLoaded = true"
+                    @error="photoLoaded = true"
+                  />
+                  <div class="portrait-vignette pointer-events-none absolute inset-0" aria-hidden="true"></div>
+                  <Transition name="fade">
+                    <div v-if="!photoLoaded" class="skeleton absolute inset-0" aria-hidden="true"></div>
+                  </Transition>
+                </div>
+                <div
+                  class="portrait-face portrait-face-back"
+                  :aria-hidden="!photoFlipped"
+                  :inert="photoFlipped ? undefined : ''"
+                >
+                  <span class="portrait-signature-frame" aria-hidden="true"></span>
+                  <div class="relative z-[1] flex flex-col items-center text-center">
+                    <p class="portrait-signature m-0 text-[26px] leading-[1.12]">
+                      <span class="block">{{ nameParts.given }}</span>
+                      <span class="block">{{ nameParts.surnames }}</span>
+                    </p>
+                    <span class="mt-3 mb-5 block h-px w-16 bg-gold/50" aria-hidden="true"></span>
+                    <div class="flex w-[168px] flex-col items-stretch gap-2.5">
+                      <a
+                        :href="`mailto:${site.email}`"
+                        class="btn-gold-fill flex min-h-[38px] items-center justify-center px-3 font-mono text-[11px] uppercase tracking-[0.16em]"
+                        :aria-label="t.hero.backEmailAria"
+                        @click.stop
+                      >
+                        <span>{{ t.hero.backEmail }}</span>
+                      </a>
+                      <button
+                        type="button"
+                        class="btn-gold-fill flex min-h-[38px] w-full cursor-pointer items-center justify-center px-3 font-mono text-[11px] uppercase tracking-[0.16em]"
+                        @click.stop="shareSite"
+                      >
+                        <span>{{ shareLabel }}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           <figcaption class="mono-label mt-3 flex items-center justify-between gap-3">
@@ -120,25 +228,71 @@ const nameParts = computed(() => {
 
         <figure class="hero-enter hidden lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mx-0 lg:block lg:w-full">
           <div class="hero-portrait">
-            <div class="relative aspect-[3/4] overflow-hidden bg-base">
-              <img
-                ref="desktopPhotoRef"
-                :src="site.photo"
-                :alt="photoAlt()"
-                width="600"
-                height="800"
-                loading="eager"
-                fetchpriority="high"
-                decoding="async"
-                class="portrait-img block h-full w-full object-cover object-center"
-                :class="{ 'opacity-0': !photoLoaded }"
-                @load="photoLoaded = true"
-                @error="photoLoaded = true"
-              />
-              <div class="portrait-vignette pointer-events-none absolute inset-0" aria-hidden="true"></div>
-              <Transition name="fade">
-                <div v-if="!photoLoaded" class="skeleton absolute inset-0" aria-hidden="true"></div>
-              </Transition>
+            <div
+              role="button"
+              tabindex="0"
+              class="portrait-flip-btn relative block w-full cursor-pointer"
+              :class="{ 'is-flipped': photoFlipped }"
+              :aria-pressed="photoFlipped"
+              :aria-label="t.hero.photoFlipLabel"
+              :title="t.hero.photoFlipLabel"
+              @click="togglePhotoFlip"
+              @keydown.enter.prevent="togglePhotoFlip"
+              @keydown.space.prevent="togglePhotoFlip"
+            >
+              <div class="portrait-flip-inner aspect-[3/4] w-full">
+                <div class="portrait-face" :aria-hidden="photoFlipped">
+                  <img
+                    ref="desktopPhotoRef"
+                    :src="site.photo"
+                    :alt="photoAlt()"
+                    width="600"
+                    height="800"
+                    loading="eager"
+                    fetchpriority="high"
+                    decoding="async"
+                    class="portrait-img block h-full w-full object-cover object-center"
+                    :class="{ 'opacity-0': !photoLoaded }"
+                    @load="photoLoaded = true"
+                    @error="photoLoaded = true"
+                  />
+                  <div class="portrait-vignette pointer-events-none absolute inset-0" aria-hidden="true"></div>
+                  <Transition name="fade">
+                    <div v-if="!photoLoaded" class="skeleton absolute inset-0" aria-hidden="true"></div>
+                  </Transition>
+                </div>
+                <div
+                  class="portrait-face portrait-face-back"
+                  :aria-hidden="!photoFlipped"
+                  :inert="photoFlipped ? undefined : ''"
+                >
+                  <span class="portrait-signature-frame" aria-hidden="true"></span>
+                  <div class="relative z-[1] flex flex-col items-center text-center">
+                    <p class="portrait-signature m-0 text-[26px] leading-[1.12]">
+                      <span class="block">{{ nameParts.given }}</span>
+                      <span class="block">{{ nameParts.surnames }}</span>
+                    </p>
+                    <span class="mt-3 mb-5 block h-px w-16 bg-gold/50" aria-hidden="true"></span>
+                    <div class="flex w-[168px] flex-col items-stretch gap-2.5">
+                      <a
+                        :href="`mailto:${site.email}`"
+                        class="btn-gold-fill flex min-h-[38px] items-center justify-center px-3 font-mono text-[11px] uppercase tracking-[0.16em]"
+                        :aria-label="t.hero.backEmailAria"
+                        @click.stop
+                      >
+                        <span>{{ t.hero.backEmail }}</span>
+                      </a>
+                      <button
+                        type="button"
+                        class="btn-gold-fill flex min-h-[38px] w-full cursor-pointer items-center justify-center px-3 font-mono text-[11px] uppercase tracking-[0.16em]"
+                        @click.stop="shareSite"
+                      >
+                        <span>{{ shareLabel }}</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
           <figcaption class="mono-label mt-3 flex items-center justify-between gap-3">
