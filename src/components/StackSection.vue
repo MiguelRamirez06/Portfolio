@@ -1,7 +1,6 @@
 <script setup>
 import { computed } from 'vue'
 import {
-  BrainCircuit,
   Cloud,
   Coffee,
   Database,
@@ -30,7 +29,6 @@ const conceptIcons = {
   'Agile/SCRUM': Workflow,
   Autenticación: KeyRound,
   Authentication: KeyRound,
-  pgvector: BrainCircuit,
   'Accesibilidad web': ScanEye,
   'Web accessibility': ScanEye,
   'Modelado relacional': Workflow,
