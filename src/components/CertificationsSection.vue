@@ -1,8 +1,27 @@
 <script setup>
+import { onMounted, ref } from 'vue'
 import { ArrowUpRight, BadgeCheck } from './icons.js'
 import { useI18n } from '../i18n/index.js'
 
 const { t, locale } = useI18n()
+const loadedMedia = ref({})
+const mediaEls = {}
+
+function setMediaRef(el, key) {
+  if (el) mediaEls[key] = el
+  else delete mediaEls[key]
+}
+
+function markLoaded(key) {
+  if (loadedMedia.value[key]) return
+  loadedMedia.value = { ...loadedMedia.value, [key]: true }
+}
+
+onMounted(() => {
+  Object.entries(mediaEls).forEach(([key, el]) => {
+    if (el?.complete) markLoaded(key)
+  })
+})
 
 const certifications = [
   {
@@ -43,16 +62,27 @@ const certifications = [
             class="group mx-auto block w-full max-w-[180px] md:mx-0"
             :aria-label="`${t.certifications.verify}: ${cert.name}`"
           >
-            <div class="aspect-square overflow-hidden border hairline bg-surface p-5 transition-colors duration-300 group-hover:border-gold/40">
+            <div class="relative aspect-square overflow-hidden border hairline bg-surface p-5 transition-colors duration-300 group-hover:border-gold/40">
               <img
+                :ref="(el) => setMediaRef(el, cert.id + '-badge')"
                 :src="cert.badge"
                 :alt="t.certifications.badgeAlt.replace('{name}', cert.name)"
                 width="600"
                 height="600"
                 loading="lazy"
                 decoding="async"
-                class="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
+                class="h-full w-full object-contain transition-[opacity,transform] duration-500 group-hover:scale-[1.03]"
+                :class="{ 'opacity-0': !loadedMedia[cert.id + '-badge'] }"
+                @load="markLoaded(cert.id + '-badge')"
+                @error="markLoaded(cert.id + '-badge')"
               />
+              <Transition name="fade">
+                <div
+                  v-if="!loadedMedia[cert.id + '-badge']"
+                  class="skeleton absolute inset-0"
+                  aria-hidden="true"
+                ></div>
+              </Transition>
             </div>
           </a>
 
@@ -108,18 +138,29 @@ const certifications = [
             :href="cert.certificate"
             target="_blank"
             rel="noopener noreferrer"
-            class="group block overflow-hidden border hairline bg-surface"
+            class="group relative block overflow-hidden border hairline bg-surface"
             :aria-label="`${t.certifications.viewCertificate}: ${cert.name}`"
           >
             <img
+              :ref="(el) => setMediaRef(el, cert.id + '-certificate')"
               :src="cert.certificate"
               :alt="t.certifications.certificateAlt.replace('{name}', cert.name)"
               width="1056"
               height="816"
               loading="lazy"
               decoding="async"
-              class="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.01]"
+              class="block aspect-[1056/816] h-auto w-full object-cover transition-[opacity,transform] duration-500 group-hover:scale-[1.01]"
+              :class="{ 'opacity-0': !loadedMedia[cert.id + '-certificate'] }"
+              @load="markLoaded(cert.id + '-certificate')"
+              @error="markLoaded(cert.id + '-certificate')"
             />
+            <Transition name="fade">
+              <div
+                v-if="!loadedMedia[cert.id + '-certificate']"
+                class="skeleton absolute inset-0"
+                aria-hidden="true"
+              ></div>
+            </Transition>
           </a>
         </article>
       </div>

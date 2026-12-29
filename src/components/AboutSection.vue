@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { site } from '../data/site.js'
 import { useI18n } from '../i18n/index.js'
 
 const { t } = useI18n()
+const spotifyLoaded = ref(false)
 const paragraphs = computed(() =>
   t.value.about.paragraphs.map((text) => text.replace('{location}', site.location)),
 )
@@ -50,9 +51,10 @@ const paragraphs = computed(() =>
         <p class="mt-3 text-[15px] leading-[1.7] text-muted">
           {{ t.about.playlistDescription }}
         </p>
-        <div class="mt-5 overflow-hidden border hairline bg-surface/40 p-2">
+        <div class="relative mt-5 overflow-hidden border hairline bg-surface/40 p-2">
           <iframe
-            class="block w-full rounded-[12px]"
+            class="block w-full rounded-[12px] transition-opacity duration-500"
+            :class="{ 'opacity-0': !spotifyLoaded }"
             src="https://open.spotify.com/embed/playlist/1iPQLUIL2k7lKVCc871p5d?utm_source=generator&amp;theme=0&amp;si=d11ef92ae1ab47b6"
             :title="t.about.playlist"
             width="100%"
@@ -61,7 +63,16 @@ const paragraphs = computed(() =>
             allowfullscreen
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy"
+            @load="spotifyLoaded = true"
           ></iframe>
+          <Transition name="fade">
+            <div
+              v-if="!spotifyLoaded"
+              class="skeleton absolute inset-2 rounded-[12px]"
+              role="status"
+              :aria-label="t.a11y.loading"
+            ></div>
+          </Transition>
         </div>
       </div>
     </div>

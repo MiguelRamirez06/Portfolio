@@ -1,11 +1,17 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { ArrowUpRight, FileText, Mail } from './icons.js'
 import { site } from '../data/site.js'
 import { useI18n } from '../i18n/index.js'
 import BrandIcon from './BrandIcon.vue'
 
 const { t } = useI18n()
+const gifLoaded = ref(false)
+const gifRef = ref(null)
+
+onMounted(() => {
+  if (gifRef.value?.complete) gifLoaded.value = true
+})
 const mailto = computed(
   () => `mailto:${site.email}?subject=${encodeURIComponent(t.value.contact.subject)}`,
 )
@@ -41,16 +47,27 @@ const mailto = computed(
           </div>
         </div>
 
-        <figure class="border hairline bg-surface/40 p-2">
+        <figure class="relative border hairline bg-surface/40 p-2">
           <img
+            ref="gifRef"
             src="/images/dev.gif"
             :alt="t.contact.devAlt"
             width="800"
             height="600"
             loading="lazy"
             decoding="async"
-            class="block aspect-[4/3] w-full object-cover"
+            class="block aspect-[4/3] w-full object-cover transition-opacity duration-500"
+            :class="{ 'opacity-0': !gifLoaded }"
+            @load="gifLoaded = true"
+            @error="gifLoaded = true"
           />
+          <Transition name="fade">
+            <div
+              v-if="!gifLoaded"
+              class="skeleton absolute inset-2 aspect-[4/3]"
+              aria-hidden="true"
+            ></div>
+          </Transition>
         </figure>
       </div>
 

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import useEmblaCarousel from 'embla-carousel-vue'
 import { ChevronLeft, ChevronRight, Expand, Pause, Play, X } from './icons.js'
 import { useI18n } from '../i18n/index.js'
@@ -42,6 +42,26 @@ const [emblaRef, emblaApi] = useEmblaCarousel({
 })
 
 const selected = ref(0)
+const loadedItems = ref({})
+const mediaEls = {}
+
+function setMediaRef(el, index) {
+  if (el) mediaEls[index] = el
+  else delete mediaEls[index]
+}
+
+function markLoaded(index) {
+  if (loadedItems.value[index]) return
+  loadedItems.value = { ...loadedItems.value, [index]: true }
+}
+
+onMounted(() => {
+  Object.entries(mediaEls).forEach(([index, el]) => {
+    if (!el) return
+    if (el.tagName === 'IMG' && el.complete) markLoaded(Number(index))
+    else if (el.tagName === 'VIDEO' && el.readyState >= 2) markLoaded(Number(index))
+  })
+})
 const isPhoneVideo = computed(() => {
   if (props.featured || props.media.length !== 1) return false
   const item = props.media[0]
@@ -243,6 +263,7 @@ onBeforeUnmount(() => {
                 @click="openLightbox(index)"
               >
                 <img
+                  :ref="(el) => setMediaRef(el, index)"
                   :src="item.src"
                   :alt="localize(item.alt)"
                   :width="item.width ?? 1920"
@@ -260,6 +281,8 @@ onBeforeUnmount(() => {
                           ? 'object-cover object-top'
                           : 'object-cover'
                   "
+                  @load="markLoaded(index)"
+                  @error="markLoaded(index)"
                 />
                 <span
                   aria-hidden="true"
@@ -270,6 +293,7 @@ onBeforeUnmount(() => {
               </button>
               <video
                 v-else
+                :ref="(el) => setMediaRef(el, index)"
                 :src="item.src"
                 :poster="item.poster"
                 :aria-label="localize(item.alt)"
@@ -281,7 +305,21 @@ onBeforeUnmount(() => {
                 preload="metadata"
                 class="block h-full w-full bg-base"
                 :class="item.fit === 'contain' ? 'object-contain' : 'object-cover'"
+                @loadeddata="markLoaded(index)"
+                @canplay="markLoaded(index)"
+                @error="markLoaded(index)"
               ></video>
+
+              <Transition name="fade">
+                <div
+                  v-if="!loadedItems[index]"
+                  class="pointer-events-none absolute inset-0 z-[2] flex items-center justify-center bg-base/45"
+                  role="status"
+                  :aria-label="t.a11y.loading"
+                >
+                  <span class="spinner" aria-hidden="true"></span>
+                </div>
+              </Transition>
             </div>
           </div>
         </div>

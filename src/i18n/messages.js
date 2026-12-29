@@ -16,6 +16,7 @@ export const messages = {
       backToTop: (name) => `${name}, volver al inicio`,
       openMenu: 'Abrir menú',
       closeMenu: 'Cerrar menú',
+      loading: 'Cargando contenido',
     },
     nav: {
       projects: 'Proyectos',
@@ -200,6 +201,7 @@ export const messages = {
       backToTop: (name) => `${name}, back to top`,
       openMenu: 'Open menu',
       closeMenu: 'Close menu',
+      loading: 'Loading content',
     },
     nav: {
       projects: 'Projects',

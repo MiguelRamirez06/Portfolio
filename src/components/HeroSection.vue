@@ -1,10 +1,35 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { site } from '../data/site.js'
 import { useI18n } from '../i18n/index.js'
 import BrandIcon from './BrandIcon.vue'
 
 const { t } = useI18n()
+const photoLoaded = ref(false)
+const mobilePhotoRef = ref(null)
+const desktopPhotoRef = ref(null)
+
+const loadedLogos = ref({})
+const logoEls = {}
+
+function setLogoRef(el, key) {
+  if (el) logoEls[key] = el
+  else delete logoEls[key]
+}
+
+function markLogoLoaded(key) {
+  if (loadedLogos.value[key]) return
+  loadedLogos.value = { ...loadedLogos.value, [key]: true }
+}
+
+onMounted(() => {
+  if (mobilePhotoRef.value?.complete || desktopPhotoRef.value?.complete) {
+    photoLoaded.value = true
+  }
+  Object.entries(logoEls).forEach(([key, el]) => {
+    if (el?.complete) markLogoLoaded(key)
+  })
+})
 const photoAlt = () => t.value.hero.photoAlt.replace('{name}', site.name)
 const nameParts = computed(() => {
   const parts = site.name.trim().split(/\s+/)
@@ -47,6 +72,7 @@ const nameParts = computed(() => {
           <div class="hero-portrait">
             <div class="relative aspect-[4/5] overflow-hidden bg-base sm:aspect-[3/4]">
               <img
+                ref="mobilePhotoRef"
                 :src="site.photo"
                 :alt="photoAlt()"
                 width="600"
@@ -55,8 +81,14 @@ const nameParts = computed(() => {
                 fetchpriority="high"
                 decoding="async"
                 class="portrait-img block h-full w-full object-cover object-center"
+                :class="{ 'opacity-0': !photoLoaded }"
+                @load="photoLoaded = true"
+                @error="photoLoaded = true"
               />
               <div class="portrait-vignette pointer-events-none absolute inset-0" aria-hidden="true"></div>
+              <Transition name="fade">
+                <div v-if="!photoLoaded" class="skeleton absolute inset-0" aria-hidden="true"></div>
+              </Transition>
             </div>
           </div>
           <figcaption class="mono-label mt-3 flex items-center justify-between gap-3">
@@ -90,6 +122,7 @@ const nameParts = computed(() => {
           <div class="hero-portrait">
             <div class="relative aspect-[3/4] overflow-hidden bg-base">
               <img
+                ref="desktopPhotoRef"
                 :src="site.photo"
                 :alt="photoAlt()"
                 width="600"
@@ -98,8 +131,14 @@ const nameParts = computed(() => {
                 fetchpriority="high"
                 decoding="async"
                 class="portrait-img block h-full w-full object-cover object-center"
+                :class="{ 'opacity-0': !photoLoaded }"
+                @load="photoLoaded = true"
+                @error="photoLoaded = true"
               />
               <div class="portrait-vignette pointer-events-none absolute inset-0" aria-hidden="true"></div>
+              <Transition name="fade">
+                <div v-if="!photoLoaded" class="skeleton absolute inset-0" aria-hidden="true"></div>
+              </Transition>
             </div>
           </div>
           <figcaption class="mono-label mt-3 flex items-center justify-between gap-3">
@@ -118,16 +157,27 @@ const nameParts = computed(() => {
           :key="item.degree + item.period"
           class="grid grid-cols-[52px_minmax(0,1fr)] gap-4 border hairline bg-surface/30 p-4 sm:grid-cols-[60px_minmax(0,1fr)]"
         >
-          <div class="flex aspect-square items-center justify-center border hairline bg-base/60 p-2">
+          <div class="relative flex aspect-square items-center justify-center border hairline bg-base/60 p-2">
             <img
+              :ref="(el) => setLogoRef(el, item.logo)"
               :src="item.logo"
               :alt="`Logo ${item.institution}`"
               width="64"
               height="64"
               loading="lazy"
               decoding="async"
-              class="h-full w-full object-contain"
+              class="h-full w-full object-contain transition-opacity duration-300"
+              :class="{ 'opacity-0': !loadedLogos[item.logo] }"
+              @load="markLogoLoaded(item.logo)"
+              @error="markLogoLoaded(item.logo)"
             />
+            <Transition name="fade">
+              <div
+                v-if="!loadedLogos[item.logo]"
+                class="skeleton absolute inset-0"
+                aria-hidden="true"
+              ></div>
+            </Transition>
           </div>
           <div class="min-w-0">
             <p class="font-serif text-[17px] leading-[1.2] tracking-[-0.01em] text-ink sm:text-[18px]" style="text-align:left;hyphens:none">
