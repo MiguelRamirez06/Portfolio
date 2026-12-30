@@ -182,8 +182,8 @@ const isPortrait = computed(() =>
         <div :class="{ 'sm:col-span-2 w-full': hasVideo }">
           <p class="mono-label">{{ t.projects.decisions }}</p>
           <ul
-            class="mt-2 max-w-prose space-y-2 text-[15px] text-muted"
-            :class="{ 'max-w-none w-full': hasVideo }"
+            class="mt-2 space-y-2 text-[15px] text-muted"
+            :class="hasVideo ? 'max-w-none w-full' : 'max-w-prose'"
           >
             <li v-for="decision in localize(project.decisions)" :key="decision" class="flex gap-3">
               <span class="mt-[9px] inline-block h-px w-3 shrink-0 bg-gold" aria-hidden="true"></span>
