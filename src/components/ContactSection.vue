@@ -43,6 +43,17 @@ const mailto = computed(
                 {{ t.contact.cta }}
               </span>
             </a>
+            <a
+              :href="site.telegram"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn-gold-fill inline-flex min-h-[52px] items-center gap-3 px-8 font-mono text-[12px] uppercase tracking-[0.16em]"
+            >
+              <span class="inline-flex items-center gap-3">
+                <BrandIcon name="telegram" :size="15" />
+                {{ t.contact.telegramCta }}
+              </span>
+            </a>
             <span class="mono-label">{{ site.email }}</span>
           </div>
         </div>

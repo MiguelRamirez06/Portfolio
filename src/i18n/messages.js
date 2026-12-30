@@ -174,6 +174,7 @@ export const messages = {
       intro:
         'Si tienes alguna idea y quieres que trabajemos juntos, puedes contactarme para hacerlo realidad.',
       cta: 'Escribir por correo',
+      telegramCta: 'Escribir por Telegram',
       subject: 'Proyecto o colaboración',
       cv: 'Descargar CV (PDF)',
       devAlt: 'Ilustración animada de desarrollando código',
@@ -356,6 +357,7 @@ export const messages = {
       intro:
         'If you have an idea and want us to work together, you can contact me to make it happen.',
       cta: 'Send an email',
+      telegramCta: 'Message me on Telegram',
       subject: 'Project or collaboration',
       cv: 'Download CV (PDF)',
       devAlt: 'Animated illustration of a developer coding',
