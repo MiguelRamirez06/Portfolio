@@ -368,7 +368,7 @@ export const projects = [
       es: 'Desarrollador Full-Stack (Colaboración con Grupo Sagitario)',
       en: 'Full-Stack Developer (Collaboration with Grupo Sagitario)',
     },
-    year: '2024',
+    year: '2024 - 2025',
     image: '/images/Grupo-Sagitario/236bc57da990c382896c4e4de9007403.webp',
     imageAlt: {
       es: 'Vista de la plataforma de ventas en línea de Grupo Sagitario',

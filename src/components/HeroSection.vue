@@ -1,5 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { Mail, Share2 } from './icons.js'
 import { site } from '../data/site.js'
 import { useI18n } from '../i18n/index.js'
 import BrandIcon from './BrandIcon.vue'
@@ -125,7 +126,7 @@ const nameParts = computed(() => {
             <span class="mt-1 block text-gold-light">{{ nameParts.surnames }}</span>
           </h1>
 
-          <p class="hero-enter hero-delay-1 mt-5 mx-auto max-w-[28rem] font-mono text-[11px] uppercase tracking-[0.16em] leading-[1.9] text-muted sm:mt-4 sm:max-w-none sm:text-[13px] sm:leading-[1.8] lg:mx-0">
+          <p class="hero-enter hero-delay-1 mt-5 mx-auto max-w-[28rem] text-center font-mono text-[11px] uppercase tracking-[0.16em] leading-[1.9] text-muted sm:mt-4 sm:max-w-none sm:text-[13px] sm:leading-[1.8] lg:mx-0 lg:text-left">
             {{ site.role }} <span class="text-gold/60" aria-hidden="true">·</span> {{ site.location }}
           </p>
         </div>
@@ -177,22 +178,36 @@ const nameParts = computed(() => {
                       <span class="block">{{ nameParts.surnames }}</span>
                     </p>
                     <span class="mt-3 mb-5 block h-px w-16 bg-gold/50" aria-hidden="true"></span>
-                    <div class="flex w-[168px] flex-col items-stretch gap-2.5">
+                    <div class="flex items-center justify-center gap-2.5">
                       <a
                         :href="`mailto:${site.email}`"
-                        class="btn-gold-fill flex min-h-[38px] items-center justify-center px-3 font-mono text-[11px] uppercase tracking-[0.16em]"
+                        class="btn-gold-fill inline-flex h-10 w-10 items-center justify-center p-0"
                         :aria-label="t.hero.backEmailAria"
+                        :title="t.hero.backEmailAria"
                         @click.stop
                       >
-                        <span>{{ t.hero.backEmail }}</span>
+                        <span><Mail :size="16" :stroke-width="1.6" aria-hidden="true" /></span>
                       </a>
                       <button
                         type="button"
-                        class="btn-gold-fill flex min-h-[38px] w-full cursor-pointer items-center justify-center px-3 font-mono text-[11px] uppercase tracking-[0.16em]"
+                        class="btn-gold-fill inline-flex h-10 w-10 cursor-pointer items-center justify-center p-0"
+                        :aria-label="shareLabel"
+                        :title="shareLabel"
                         @click.stop="shareSite"
                       >
-                        <span>{{ shareLabel }}</span>
+                        <span><Share2 :size="16" :stroke-width="1.6" aria-hidden="true" /></span>
                       </button>
+                      <a
+                        :href="site.telegram"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-gold-fill inline-flex h-10 w-10 items-center justify-center p-0"
+                        :aria-label="t.hero.backTelegramAria"
+                        :title="t.hero.backTelegramAria"
+                        @click.stop
+                      >
+                        <span><BrandIcon name="telegram" :size="16" /></span>
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -273,22 +288,36 @@ const nameParts = computed(() => {
                       <span class="block">{{ nameParts.surnames }}</span>
                     </p>
                     <span class="mt-3 mb-5 block h-px w-16 bg-gold/50" aria-hidden="true"></span>
-                    <div class="flex w-[168px] flex-col items-stretch gap-2.5">
+                    <div class="flex items-center justify-center gap-2.5">
                       <a
                         :href="`mailto:${site.email}`"
-                        class="btn-gold-fill flex min-h-[38px] items-center justify-center px-3 font-mono text-[11px] uppercase tracking-[0.16em]"
+                        class="btn-gold-fill inline-flex h-10 w-10 items-center justify-center p-0"
                         :aria-label="t.hero.backEmailAria"
+                        :title="t.hero.backEmailAria"
                         @click.stop
                       >
-                        <span>{{ t.hero.backEmail }}</span>
+                        <span><Mail :size="16" :stroke-width="1.6" aria-hidden="true" /></span>
                       </a>
                       <button
                         type="button"
-                        class="btn-gold-fill flex min-h-[38px] w-full cursor-pointer items-center justify-center px-3 font-mono text-[11px] uppercase tracking-[0.16em]"
+                        class="btn-gold-fill inline-flex h-10 w-10 cursor-pointer items-center justify-center p-0"
+                        :aria-label="shareLabel"
+                        :title="shareLabel"
                         @click.stop="shareSite"
                       >
-                        <span>{{ shareLabel }}</span>
+                        <span><Share2 :size="16" :stroke-width="1.6" aria-hidden="true" /></span>
                       </button>
+                      <a
+                        :href="site.telegram"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-gold-fill inline-flex h-10 w-10 items-center justify-center p-0"
+                        :aria-label="t.hero.backTelegramAria"
+                        :title="t.hero.backTelegramAria"
+                        @click.stop
+                      >
+                        <span><BrandIcon name="telegram" :size="16" /></span>
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -348,7 +377,7 @@ const nameParts = computed(() => {
       </ul>
     </div>
 
-    <div class="section-shell hero-enter hero-delay-3 mt-10 flex flex-wrap items-center justify-between gap-4 border-t hairline pt-6">
+    <div class="section-shell hero-enter hero-delay-3 mt-10 flex flex-col items-center justify-center gap-4 border-t hairline pt-6 text-center md:flex-row md:justify-between md:text-left">
       <span class="mono-label">{{ t.hero.links }}</span>
       <nav :aria-label="t.a11y.socialNav" class="flex items-center gap-7">
         <a
@@ -368,6 +397,15 @@ const nameParts = computed(() => {
         >
           <BrandIcon name="linkedin" :size="14" />
           LinkedIn
+        </a>
+        <a
+          :href="site.telegram"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline-grow mono-label inline-flex items-center gap-2 transition-colors duration-200 hover:text-gold-light"
+        >
+          <BrandIcon name="telegram" :size="14" />
+          Telegram
         </a>
       </nav>
     </div>

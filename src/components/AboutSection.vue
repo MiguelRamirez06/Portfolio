@@ -35,8 +35,8 @@ const paragraphs = computed(() =>
           </p>
 
           <div class="mt-10 border-t hairline pt-6">
-            <p class="mono-label">{{ t.about.interests }}</p>
-            <ul class="mt-4 flex flex-wrap gap-x-3 gap-y-2 font-mono text-[12px] uppercase tracking-[0.16em] text-ink">
+            <p class="mono-label text-center md:text-left">{{ t.about.interests }}</p>
+            <ul class="mt-4 flex flex-wrap justify-center gap-x-3 gap-y-2 font-mono text-[12px] uppercase tracking-[0.16em] text-ink md:justify-start">
               <li v-for="(interest, index) in t.about.interestList" :key="interest" class="flex items-center gap-3">
                 <span>{{ interest }}</span>
                 <span v-if="index < t.about.interestList.length - 1" class="text-muted" aria-hidden="true">/</span>

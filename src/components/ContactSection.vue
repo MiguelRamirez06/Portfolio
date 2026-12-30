@@ -33,7 +33,7 @@ const mailto = computed(
             {{ t.contact.intro }}
           </p>
 
-          <div class="mt-10 flex flex-wrap items-center gap-6">
+          <div class="mt-10 flex flex-col items-center gap-6 md:flex-row md:flex-wrap">
             <a
               :href="mailto"
               class="btn-gold-fill inline-flex min-h-[52px] items-center gap-3 px-8 font-mono text-[12px] uppercase tracking-[0.16em]"
@@ -71,7 +71,7 @@ const mailto = computed(
         </figure>
       </div>
 
-      <div class="mt-14 grid gap-6 border-t hairline pt-8 sm:grid-cols-3">
+      <div class="mt-14 grid justify-items-center gap-6 border-t hairline pt-8 sm:grid-cols-2 lg:grid-cols-4 md:justify-items-start">
         <a
           :href="site.github"
           target="_blank"
@@ -90,6 +90,16 @@ const mailto = computed(
         >
           <BrandIcon name="linkedin" :size="15" />
           <span>LinkedIn</span>
+          <ArrowUpRight :size="13" :stroke-width="1.5" aria-hidden="true" />
+        </a>
+        <a
+          :href="site.telegram"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline-grow mono-label inline-flex w-fit items-center gap-2.5 text-ink transition-colors duration-200 hover:text-gold-light"
+        >
+          <BrandIcon name="telegram" :size="15" />
+          <span>Telegram</span>
           <ArrowUpRight :size="13" :stroke-width="1.5" aria-hidden="true" />
         </a>
         <a

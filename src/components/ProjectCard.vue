@@ -23,6 +23,7 @@ const carouselMedia = computed(() =>
     ? props.project.media
     : [{ type: 'image', src: props.project.image, alt: props.project.imageAlt }],
 )
+const hasVideo = computed(() => carouselMedia.value.some((item) => item.type === 'video'))
 const isPortrait = computed(() =>
   carouselMedia.value.length > 0 &&
   carouselMedia.value.every((item) =>
@@ -32,7 +33,14 @@ const isPortrait = computed(() =>
 </script>
 
 <template>
-  <article v-if="featured" class="featured-project border hairline bg-surface">
+  <article v-if="featured" class="featured-project border hairline">
+    <div class="p-6 pb-8 text-center sm:px-10 sm:pt-10 sm:pb-10 lg:px-14 lg:pt-14 lg:pb-12">
+      <h3 class="w-full font-serif text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.15] tracking-[-0.02em]">
+        <span class="underline-grow">{{ localize(project.title) }}</span>
+      </h3>
+      <p class="mono-label mt-3">{{ t.projects.featured }} · {{ project.year }}</p>
+    </div>
+
     <div class="overflow-hidden border-b hairline bg-base">
       <ProjectMediaCarousel
         :media="carouselMedia"
@@ -45,11 +53,7 @@ const isPortrait = computed(() =>
 
     <div class="grid gap-10 p-6 sm:p-10 lg:grid-cols-[1.35fr_1fr] lg:gap-14 lg:p-14">
       <div>
-        <p class="mono-label">{{ t.projects.featured }} · {{ project.year }}</p>
-        <h3 class="mt-4 text-center font-serif text-[clamp(1.75rem,3.4vw,2.6rem)] leading-[1.15] tracking-[-0.02em] md:text-left">
-          <span class="underline-grow">{{ localize(project.title) }}</span>
-        </h3>
-        <p class="mt-5 max-w-prose text-[17px] text-ink">{{ localize(project.summary) }}</p>
+        <p class="max-w-prose text-[17px] text-ink">{{ localize(project.summary) }}</p>
 
         <div class="mt-8 space-y-5 border-t hairline pt-6">
           <div>
@@ -88,7 +92,7 @@ const isPortrait = computed(() =>
           <p class="mt-2 text-[15px] text-muted">{{ localize(project.description) }}</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-t hairline pt-5">
+        <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t hairline pt-5 lg:justify-start">
           <a
             v-if="project.repo"
             :href="project.repo"
@@ -116,6 +120,22 @@ const isPortrait = computed(() =>
   </article>
 
   <article v-else class="project-row border-t hairline py-10 md:py-14">
+    <div class="flex flex-col items-center gap-y-2 pb-10 text-center md:pb-12">
+      <h3 class="w-full font-serif text-[clamp(1.5rem,2.6vw,2rem)] leading-[1.2] tracking-[-0.015em]">
+        <a
+          v-if="project.repo"
+          :href="project.repo"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="underline-grow"
+        >
+          {{ localize(project.title) }}
+        </a>
+        <span v-else class="underline-grow">{{ localize(project.title) }}</span>
+      </h3>
+      <span class="mono-label">{{ project.year }}</span>
+    </div>
+
     <div
       v-if="isPortrait"
       class="grid gap-8 md:grid-cols-[minmax(260px,360px)_minmax(0,1fr)] md:items-start md:gap-12 lg:gap-16"
@@ -128,23 +148,7 @@ const isPortrait = computed(() =>
       />
 
       <div class="min-w-0">
-        <div class="flex flex-col items-center gap-y-2 text-center md:flex-row md:flex-wrap md:items-baseline md:justify-between md:text-left">
-          <h3 class="font-serif text-[clamp(1.5rem,2.6vw,2rem)] leading-[1.2] tracking-[-0.015em]">
-            <a
-              v-if="project.repo"
-              :href="project.repo"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="underline-grow"
-            >
-              {{ localize(project.title) }}
-            </a>
-            <span v-else class="underline-grow">{{ localize(project.title) }}</span>
-          </h3>
-          <span class="mono-label">{{ project.year }}</span>
-        </div>
-
-        <p class="mt-4 max-w-prose text-[17px] text-ink">{{ localize(project.summary) }}</p>
+        <p class="max-w-prose text-[17px] text-ink">{{ localize(project.summary) }}</p>
         <p class="mt-3 max-w-prose text-[15px] text-muted">{{ localize(project.description) }}</p>
 
         <p class="mono-label mt-6">
@@ -153,6 +157,11 @@ const isPortrait = computed(() =>
             {{ localize(project.role) }}
           </span>
         </p>
+
+        <div v-if="hasVideo" class="mt-6">
+          <p class="mono-label">{{ t.projects.problem }}</p>
+          <p class="mt-2 max-w-prose text-[15px] text-muted">{{ localize(project.problem) }}</p>
+        </div>
 
         <ul class="mt-3 flex flex-wrap gap-2">
           <li
@@ -166,13 +175,16 @@ const isPortrait = computed(() =>
       </div>
 
       <div class="grid gap-4 border-t hairline pt-5 sm:grid-cols-2 md:col-span-2 md:gap-10">
-        <div>
+        <div v-if="!hasVideo">
           <p class="mono-label">{{ t.projects.problem }}</p>
           <p class="mt-2 max-w-prose text-[15px] text-muted">{{ localize(project.problem) }}</p>
         </div>
-        <div>
+        <div :class="{ 'sm:col-span-2 w-full': hasVideo }">
           <p class="mono-label">{{ t.projects.decisions }}</p>
-          <ul class="mt-2 max-w-prose space-y-2 text-[15px] text-muted">
+          <ul
+            class="mt-2 max-w-prose space-y-2 text-[15px] text-muted"
+            :class="{ 'max-w-none w-full': hasVideo }"
+          >
             <li v-for="decision in localize(project.decisions)" :key="decision" class="flex gap-3">
               <span class="mt-[9px] inline-block h-px w-3 shrink-0 bg-gold" aria-hidden="true"></span>
               <span>{{ decision }}</span>
@@ -181,7 +193,7 @@ const isPortrait = computed(() =>
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-t hairline pt-5 md:col-span-2">
+      <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t hairline pt-5 md:col-span-2 md:justify-start">
         <a
           v-if="project.repo"
           :href="project.repo"
@@ -217,23 +229,7 @@ const isPortrait = computed(() =>
 
       <div class="mt-8 grid gap-8 md:mt-10 md:grid-cols-[1.2fr_1fr] md:gap-12 lg:gap-16">
         <div>
-          <div class="flex flex-col items-center gap-y-2 text-center md:flex-row md:flex-wrap md:items-baseline md:justify-between md:text-left">
-            <h3 class="font-serif text-[clamp(1.5rem,2.6vw,2rem)] leading-[1.2] tracking-[-0.015em]">
-              <a
-                v-if="project.repo"
-                :href="project.repo"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="underline-grow"
-              >
-                {{ localize(project.title) }}
-              </a>
-              <span v-else class="underline-grow">{{ localize(project.title) }}</span>
-            </h3>
-            <span class="mono-label">{{ project.year }}</span>
-          </div>
-
-          <p class="mt-4 max-w-prose text-[17px] text-ink">{{ localize(project.summary) }}</p>
+          <p class="max-w-prose text-[17px] text-ink">{{ localize(project.summary) }}</p>
           <p class="mt-3 max-w-prose text-[15px] text-muted">{{ localize(project.description) }}</p>
 
           <p class="mono-label mt-6">
@@ -271,7 +267,7 @@ const isPortrait = computed(() =>
             </div>
           </div>
 
-          <div class="flex flex-wrap items-center gap-x-6 gap-y-3 border-t hairline pt-5">
+          <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t hairline pt-5 md:justify-start">
             <a
               v-if="project.repo"
               :href="project.repo"

@@ -8,6 +8,7 @@ export const site = {
   email: env.VITE_EMAIL || 'tu.correo@ejemplo.com',
   github: env.VITE_GITHUB_URL || 'https://github.com/tu-usuario',
   linkedin: env.VITE_LINKEDIN_URL || 'https://www.linkedin.com/in/tu-perfil',
+  telegram: env.VITE_TELEGRAM_URL || 'https://t.me/MiguelRmz61',
   cv: env.VITE_CV_URL || '/cv.pdf',
   photo: env.VITE_PHOTO_URL || '/images/foto-perfil.webp',
 }

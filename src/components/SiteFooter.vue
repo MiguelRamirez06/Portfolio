@@ -8,7 +8,7 @@ const year = new Date().getFullYear()
 
 <template>
   <footer class="section-pad py-10 md:py-12">
-    <div class="section-shell flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div class="section-shell flex flex-col items-center gap-3 text-center sm:flex-row sm:justify-between sm:text-left">
       <p class="mono-label">{{ t.footer.built }}</p>
       <p class="mono-label">© {{ year }} {{ site.name }}</p>
     </div>

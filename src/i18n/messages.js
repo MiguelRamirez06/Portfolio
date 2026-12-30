@@ -37,6 +37,7 @@ export const messages = {
       photoFlipLabel: 'Reverso del retrato',
       backEmail: 'Email',
       backEmailAria: 'Contactar por correo electrónico',
+      backTelegramAria: 'Contactar por Telegram',
       shareSite: 'Compartir',
       linkCopied: '¡Enlace copiado!',
     },
@@ -137,7 +138,7 @@ export const messages = {
     },
     about: {
       label: '04 — Sobre mí',
-      title: 'No reír, no llorar, no detestar, sino comprender.',
+      title: '"No reír, no llorar, no detestar, sino comprender."',
       quoteAuthor: 'Baruch Spinoza',
       paragraphs: [
         'Soy Ingeniero en Sistemas Computacionales, radicado en {location}. Trabajo mayormente del lado del servidor, pero me ocupo de la interfaz cuando el problema exige que ambas capas hablen el mismo lenguaje.',
@@ -219,6 +220,7 @@ export const messages = {
       photoFlipLabel: 'Reverse of the portrait',
       backEmail: 'Email',
       backEmailAria: 'Contact by email',
+      backTelegramAria: 'Contact on Telegram',
       shareSite: 'Share',
       linkCopied: 'Link copied!',
     },
@@ -318,7 +320,7 @@ export const messages = {
     },
     about: {
       label: '04 — About',
-      title: 'Neither to laugh nor to weep, nor to detest, but to understand.',
+      title: '"Neither to laugh nor to weep, nor to detest, but to understand."',
       quoteAuthor: 'Baruch Spinoza',
       paragraphs: [
         "I'm a Computer Systems Engineer, based in {location}. I work mostly on the server side, but I take ownership of the interface when the problem requires both layers to speak the same language.",

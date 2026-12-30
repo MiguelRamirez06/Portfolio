@@ -91,7 +91,7 @@ const certifications = [
               <BadgeCheck :size="14" :stroke-width="1.5" aria-hidden="true" />
               <span>{{ cert.issuer }}</span>
             </p>
-            <h3 class="mt-4 font-serif text-[28px] leading-[1.15] tracking-[-0.02em] text-ink md:text-[34px]">
+            <h3 class="mt-4 text-center font-serif text-[28px] leading-[1.15] tracking-[-0.02em] text-ink md:text-left md:text-[34px]">
               {{ cert.name }}
             </h3>
 
@@ -112,7 +112,7 @@ const certifications = [
               </div>
             </dl>
 
-            <div class="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t hairline pt-5">
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 border-t hairline pt-5 md:justify-start">
               <a
                 :href="cert.url"
                 target="_blank"
@@ -120,15 +120,6 @@ const certifications = [
                 class="underline-grow mono-label inline-flex items-center gap-2 text-ink transition-colors duration-200 hover:text-gold-light"
               >
                 <span>{{ t.certifications.verify }}</span>
-                <ArrowUpRight :size="14" :stroke-width="1.5" aria-hidden="true" />
-              </a>
-              <a
-                :href="cert.certificate"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="underline-grow mono-label inline-flex items-center gap-2 text-muted transition-colors duration-200 hover:text-gold-light"
-              >
-                <span>{{ t.certifications.viewCertificate }}</span>
                 <ArrowUpRight :size="14" :stroke-width="1.5" aria-hidden="true" />
               </a>
             </div>

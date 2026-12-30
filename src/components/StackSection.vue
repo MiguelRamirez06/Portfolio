@@ -64,7 +64,7 @@ const groups = computed(() =>
           :key="group.label"
           class="group/card border hairline bg-surface/40 p-6 transition-colors duration-300 hover:border-gold/40 sm:p-7"
         >
-          <div class="flex items-center gap-3 border-b hairline pb-5">
+          <div class="relative flex items-center justify-between border-b hairline pb-5">
             <component
               :is="group.iconComponent"
               :size="16"
@@ -72,8 +72,8 @@ const groups = computed(() =>
               aria-hidden="true"
               class="shrink-0 text-gold"
             />
-            <h3 class="mono-label text-ink">{{ group.label }}</h3>
-            <span class="mono-label ml-auto text-muted/60">{{ String(group.items.length).padStart(2, '0') }}</span>
+            <h3 class="absolute left-1/2 -translate-x-1/2 text-center mono-label text-ink">{{ group.label }}</h3>
+            <span class="mono-label text-muted/60">{{ String(group.items.length).padStart(2, '0') }}</span>
           </div>
 
           <ul class="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
