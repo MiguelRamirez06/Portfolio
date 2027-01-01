@@ -11,6 +11,24 @@ const photoFlipped = ref(false)
 const shareFeedback = ref(false)
 let shareTimer = null
 const mobilePhotoRef = ref(null)
+const heroSectionRef = ref(null)
+const nameScrollProgress = ref(0)
+let nameScrollFrame = null
+
+function updateNameScroll() {
+  nameScrollFrame = null
+  const section = heroSectionRef.value
+  if (!section) return
+
+  const rect = section.getBoundingClientRect()
+  const distance = Math.min(Math.max(window.innerHeight * 0.38, 220), 420)
+  nameScrollProgress.value = Math.min(1, Math.max(0, -rect.top / distance))
+}
+
+function onNameScroll() {
+  if (nameScrollFrame !== null) return
+  nameScrollFrame = window.requestAnimationFrame(updateNameScroll)
+}
 
 function togglePhotoFlip(e) {
   if (photoFlipped.value && e?.currentTarget?.contains?.(document.activeElement)) {
@@ -68,7 +86,12 @@ async function shareSite() {
   }
 }
 
-onBeforeUnmount(() => clearTimeout(shareTimer))
+onBeforeUnmount(() => {
+  clearTimeout(shareTimer)
+  if (nameScrollFrame !== null) window.cancelAnimationFrame(nameScrollFrame)
+  window.removeEventListener('scroll', onNameScroll)
+  window.removeEventListener('resize', onNameScroll)
+})
 const shareLabel = computed(() => (shareFeedback.value ? t.value.hero.linkCopied : t.value.hero.shareSite))
 const desktopPhotoRef = ref(null)
 
@@ -92,6 +115,9 @@ onMounted(() => {
   Object.entries(logoEls).forEach(([key, el]) => {
     if (el?.complete) markLogoLoaded(key)
   })
+  updateNameScroll()
+  window.addEventListener('scroll', onNameScroll, { passive: true })
+  window.addEventListener('resize', onNameScroll)
 })
 const photoAlt = () => t.value.hero.photoAlt.replace('{name}', site.name)
 const nameParts = computed(() => {
@@ -106,6 +132,7 @@ const nameParts = computed(() => {
 
 <template>
   <section
+    ref="heroSectionRef"
     id="inicio"
     aria-labelledby="hero-title"
     class="flex min-h-[92svh] flex-col justify-between border-b hairline pt-28 pb-10 md:pt-36 md:pb-14"
@@ -120,10 +147,15 @@ const nameParts = computed(() => {
 
           <h1
             id="hero-title"
-            class="hero-enter hero-delay-1 mt-8 font-serif text-[clamp(2.75rem,11vw,4rem)] leading-[0.98] tracking-[-0.03em] text-ink sm:text-[clamp(3.25rem,8vw,4.5rem)]"
+            class="hero-name-title mt-8 font-serif text-[clamp(2.75rem,11vw,4rem)] leading-[0.98] tracking-[-0.03em] text-ink sm:text-[clamp(3.25rem,8vw,4.5rem)]"
+            :style="{ '--name-scroll-progress': nameScrollProgress }"
           >
-            <span class="block">{{ nameParts.given }}</span>
-            <span class="mt-1 block text-gold-light">{{ nameParts.surnames }}</span>
+            <span class="hero-name-given block">
+              <span class="hero-name-scroll block">{{ nameParts.given }}</span>
+            </span>
+            <span class="hero-name-surnames mt-1 block text-gold-light">
+              <span class="hero-name-scroll block">{{ nameParts.surnames }}</span>
+            </span>
           </h1>
 
           <p class="hero-enter hero-delay-1 mt-5 mx-auto max-w-[28rem] text-center font-mono text-[11px] uppercase tracking-[0.16em] leading-[1.9] text-muted sm:mt-4 sm:max-w-none sm:text-[13px] sm:leading-[1.8] lg:mx-0 lg:text-left">
@@ -397,15 +429,6 @@ const nameParts = computed(() => {
         >
           <BrandIcon name="linkedin" :size="14" />
           LinkedIn
-        </a>
-        <a
-          :href="site.telegram"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="underline-grow mono-label inline-flex items-center gap-2 transition-colors duration-200 hover:text-gold-light"
-        >
-          <BrandIcon name="telegram" :size="14" />
-          Telegram
         </a>
       </nav>
     </div>

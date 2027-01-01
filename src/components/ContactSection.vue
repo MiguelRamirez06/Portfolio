@@ -82,7 +82,7 @@ const mailto = computed(
         </figure>
       </div>
 
-      <div class="mt-14 grid justify-items-center gap-6 border-t hairline pt-8 sm:grid-cols-2 lg:grid-cols-4 md:justify-items-start">
+      <div class="mt-14 grid justify-items-center gap-6 border-t hairline pt-8 sm:grid-cols-2 lg:grid-cols-3 md:justify-items-start">
         <a
           :href="site.github"
           target="_blank"
@@ -101,16 +101,6 @@ const mailto = computed(
         >
           <BrandIcon name="linkedin" :size="15" />
           <span>LinkedIn</span>
-          <ArrowUpRight :size="13" :stroke-width="1.5" aria-hidden="true" />
-        </a>
-        <a
-          :href="site.telegram"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="underline-grow mono-label inline-flex w-fit items-center gap-2.5 text-ink transition-colors duration-200 hover:text-gold-light"
-        >
-          <BrandIcon name="telegram" :size="15" />
-          <span>Telegram</span>
           <ArrowUpRight :size="13" :stroke-width="1.5" aria-hidden="true" />
         </a>
         <a
