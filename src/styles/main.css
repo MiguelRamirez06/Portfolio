@@ -194,6 +194,7 @@ body::before {
 .hero-name-title {
   --name-scroll-progress: 0;
   opacity: calc(1 - (var(--name-scroll-progress) * 0.95));
+  overflow-x: clip;
   will-change: opacity;
   transition: opacity 80ms linear;
 }
